@@ -1,0 +1,8 @@
+#pragma once
+
+#include "console.h"
+
+#include <stddef.h>
+#include <stdbool.h>
+
+extern void memset(void* ptr, u8 c, size_t size);
