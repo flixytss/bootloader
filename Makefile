@@ -1,27 +1,19 @@
-BOOT_FILE	= boot/BOOT.S
+BOOT_FILE	:= boot/BOOT.S
 
-AS			= i686-elf-as
-CC			= i686-elf-gcc
+AS			:= i686-elf-as
+CC			:= i686-elf-gcc
 
-boota:
-	${AS} ${BOOT_FILE} -o out/boot.o
-kernela:
-	${CC} -c kernel/kernel.c -o out/kernel.o -std=gnu99 -ffreestanding -O2 -Wall -Wextra -m32 -w
-	${CC} -c kernel/memory.c -o out/memory.o -std=gnu99 -ffreestanding -O2 -Wall -Wextra -m32 -w
-	${CC} -c kernel/idt.c -o out/idt.o -std=gnu99 -ffreestanding -O2 -Wall -Wextra -m32 -w
-	nasm -felf32 kernel/gdt_idt.s -o out/gdt.o
-isoa:
-	${CC} -T kernel/linker.ld -o out/myos.bin -ffreestanding -O2 -nostdlib out/boot.o out/kernel.o out/gdt.o out/memory.o out/idt.o -lgcc
+ARGS		:= -std=gnu99 -ffreestanding -O2 -Wall -Wextra -m32
 
-	mkdir -p iso/boot/grub
-	cp out/myos.bin iso/boot/kernel.bin
+.PHONY: all clean kernel
+all: clean kernel run
 
-	echo 'menuentry "miOS" {' > iso/boot/grub/grub.cfg
-	echo '    multiboot /boot/kernel.bin' >> iso/boot/grub/grub.cfg
-	echo '    boot' >> iso/boot/grub/grub.cfg
-	echo '}' >> iso/boot/grub/grub.cfg
+kernel:
+	${MAKE} -C kernel/init
+	${MAKE} -C kernel/drivers
 
-	grub-mkrescue -o MyOs.iso iso/
+	${MAKE} -C kernel # Always the last one
 run:
-	qemu-system-i386 -cdrom MyOs.iso
-all: boota kernela isoa run
+	qemu-system-i386 -cdrom MyOs.iso -d cpu_reset
+clean:
+	-@rm out/*

@@ -1,8 +1,8 @@
 #pragma once
 
 #include <stdint.h>
-#include "console.h"
-#include "memory.h"
+#include "../../console.h"
+#include "../../memory.h"
 
 typedef          int   s32int;
 typedef          short s16int;
@@ -76,7 +76,24 @@ extern void isr28 ();
 extern void isr29 ();
 extern void isr30 ();
 extern void isr31(); 
-extern void isr32(); 
+
+extern void irq0();
+extern void irq1();
+extern void irq1_stub_keyboard();
+extern void irq2();
+extern void irq3();
+extern void irq4();
+extern void irq5();
+extern void irq6();
+extern void irq7();
+extern void irq8();
+extern void irq9();
+extern void irq10();
+extern void irq11();
+extern void irq12();
+extern void irq13();
+extern void irq14();
+extern void irq15();
 
 void init_descriptor_tables();
 
@@ -128,6 +145,11 @@ void init_descriptor_tables()
   init_idt();
 }
 
+void sti()
+{
+   asm ("sti");
+}
+
 static void init_idt()
 {
    idt_ptr.limit = sizeof(idt_entry_t) * 256 -1;
@@ -166,9 +188,41 @@ static void init_idt()
    idt_set_gate( 28, (u32)isr28 , 0x08, 0x8E);
    idt_set_gate( 29, (u32)isr29 , 0x08, 0x8E);
    idt_set_gate( 30, (u32)isr30 , 0x08, 0x8E);
-   idt_set_gate(31, (u32)isr32, 0x08, 0x8E);
+   idt_set_gate(31, (u32)isr31, 0x08, 0x8E);
 
    idt_flush((u32)&idt_ptr);
+
+   sti();
+
+   outb(0x20, 0x11);
+   outb(0xA0, 0x11);
+   outb(0x21, 0x20);
+   outb(0xA1, 0x28);
+   outb(0x21, 0x04);
+   outb(0xA1, 0x02);
+   outb(0x21, 0x01);
+   outb(0xA1, 0x01);
+   outb(0x21, 0x0);
+   outb(0xA1, 0x0);
+}
+void irq_install()
+{
+   idt_set_gate(32, (u32)irq0, 0x08, 0x8E);
+   idt_set_gate(33, (u32)irq1_stub_keyboard, 0x08, 0x8E);
+   idt_set_gate(34, (u32)irq2, 0x08, 0x8E);
+   idt_set_gate(35, (u32)irq3, 0x08, 0x8E);
+   idt_set_gate(36, (u32)irq4, 0x08, 0x8E);
+   idt_set_gate(37, (u32)irq5, 0x08, 0x8E);
+   idt_set_gate(38, (u32)irq6, 0x08, 0x8E);
+   idt_set_gate(39, (u32)irq7, 0x08, 0x8E);
+   idt_set_gate(40, (u32)irq8, 0x08, 0x8E);
+   idt_set_gate(41, (u32)irq9, 0x08, 0x8E);
+   idt_set_gate(42, (u32)irq10, 0x08, 0x8E);
+   idt_set_gate(43, (u32)irq11, 0x08, 0x8E);
+   idt_set_gate(44, (u32)irq12, 0x08, 0x8E);
+   idt_set_gate(45, (u32)irq13, 0x08, 0x8E);
+   idt_set_gate(46, (u32)irq14, 0x08, 0x8E);
+   idt_set_gate(47, (u32)irq15, 0x08, 0x8E);
 }
 
 static void idt_set_gate(u8 num, u32 base, u16 sel, u8 flags)
