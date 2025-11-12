@@ -3,6 +3,7 @@
 
 #include <stddef.h>
 #include <stdbool.h>
+#include <stdint.h>
 
 void memset(void* ptr, u8 c, size_t size)
 {
@@ -26,48 +27,20 @@ void memsetarray(void* to, void* from, size_t size)
 
 // IMPORTANT MEMORY FUNCTIONS
 
-#define MEMORY_SIZE (size_t)2048
+extern uint8_t _end;
+#define KERNEL_HEAP_SIZE (1024 * 1024)
+// #define HEAP_BASE ((block_header_t*)KERNEL_HEAP_START)
 
-struct Block{
-    void *index[MAX_LEN];
-    bool using;
-} Block;
-
-struct Block *Blocks[MEMORY_SIZE];
-
-struct Block *getblock()
+void print_heap_direction()
 {
-    static struct Block ptr;
+    print_hex_digit(_end);
+}
 
-    for(size_t index=0;index<MEMORY_SIZE;index++)
-    {
-        if(!(Blocks[index]->using))
-        {
-            memset(Blocks[index]->index, 0, MEMORY_SIZE);
-            Blocks[index]->using=true;
-            return Blocks[index];
-        }
-        return &ptr;
-    }
-    return NULL;
-}
-struct Block *malloc()
+typedef struct block_header
 {
-    struct Block *ptr = getblock();
-    
-    if(!ptr)
-    {
-        return NULL;
-    }
+    size_t size;
+    bool free;
+    struct block_header* next;
+} block_header_t;
 
-    return ptr;
-}
-int free(struct Block *ptr)
-{
-    ptr->using=false;
-    if(!ptr)
-    {
-        return 1;
-    }
-    return 0;
-}
+// static block_header_t* free_list = HEAP_BASE;

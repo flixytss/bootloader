@@ -95,17 +95,17 @@ extern void irq13();
 extern void irq14();
 extern void irq15();
 
-void init_descriptor_tables();
+static void init_descriptor_tables();
 
 extern void gdt_flush(u32);
 
 static void init_gdt();
 static void gdt_set_gate(s32int,u32,u32,u8,u8);
 
-gdt_entry_t gdt_entries[5];
-gdt_ptr_t   gdt_ptr;
-idt_entry_t idt_entries[256];
-idt_ptr_t   idt_ptr;
+static gdt_entry_t gdt_entries[5];
+static gdt_ptr_t   gdt_ptr;
+static idt_entry_t idt_entries[256];
+static idt_ptr_t   idt_ptr;
 
 static void init_gdt()
 {
@@ -139,15 +139,23 @@ extern void idt_flush(u32);
 static void init_idt();
 static void idt_set_gate(u8,u32,u16,u8);
 
-void init_descriptor_tables()
+static void init_descriptor_tables()
 {
   init_gdt();
   init_idt();
 }
 
-void sti()
+static void sti()
 {
    asm ("sti");
+}
+static void cli()
+{
+   asm ("cli");
+}
+static void halt()
+{
+   asm ("hlt");
 }
 
 static void init_idt()
@@ -204,8 +212,10 @@ static void init_idt()
    outb(0xA1, 0x01);
    outb(0x21, 0x0);
    outb(0xA1, 0x0);
+
+   outb(0x20, 0x20);
 }
-void irq_install()
+static void irq_install()
 {
    idt_set_gate(32, (u32)irq0, 0x08, 0x8E);
    idt_set_gate(33, (u32)irq1_stub_keyboard, 0x08, 0x8E);
@@ -223,6 +233,18 @@ void irq_install()
    idt_set_gate(45, (u32)irq13, 0x08, 0x8E);
    idt_set_gate(46, (u32)irq14, 0x08, 0x8E);
    idt_set_gate(47, (u32)irq15, 0x08, 0x8E);
+
+   outb(0x20, 0x20);
+}
+static void pic_send_eoi(unsigned char irq) {
+   if (irq >= 8)
+      outb(0xA0, 0x20);
+   outb(0x20, 0x20);
+}
+static void deactivate_irq(size_t irq)
+{
+   uint8_t mask = inb(0x21);
+   outb(0x21, mask | (1 << irq));
 }
 
 static void idt_set_gate(u8 num, u32 base, u16 sel, u8 flags)

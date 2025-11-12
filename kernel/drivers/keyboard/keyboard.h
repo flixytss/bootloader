@@ -122,12 +122,12 @@ static const char scancode_to_ascii_lower[128] = {
     'a','s','d','f','g','h','j','k','l',';','\'','`', 0,'\\','z',
     'x','c','v','b','n','m',',','.','/', 0, '*', 0, ' ', 0
 };
-static u8 lastscancode = 0;
+extern u8 lastscancode;
 
-static bool keys_states[128] = {0};
+extern bool keys_states[128];
 
 /*Keyboard Vars*/
-static bool capson = false;
-static bool capsLock = false;
+extern bool capson;
+extern bool capsLock;
 
 #pragma GCC diagnostic pop

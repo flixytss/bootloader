@@ -1,6 +1,8 @@
 #include <stdint.h>
 #include "../../console.h"
+#include "gdt_idt.h"
 #include "idt.h"
+#include "pic.h"
 #include "irq.h"
 
 #pragma GCC diagnostic ignored "-Wunused-parameter"
@@ -29,6 +31,8 @@ u32 tick = 0;
 static void timer_callback(registers_t regs)
 {
    tick++;
+   
+   pic_send_eoi(0);
 }
 void init_timer(u32 frequency)
 {

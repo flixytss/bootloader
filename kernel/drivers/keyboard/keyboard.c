@@ -6,6 +6,16 @@ static char lower_to_upper(char c);
 static bool islower(char c);
 static bool isupper(char c);
 
+u8 lastscancode = 0;
+
+bool keys_states[128] = {0};
+
+/*Keyboard Vars*/
+bool capson = false;
+bool capsLock = false;
+bool num_lock = false;
+bool scroll_lock = false;
+
 void keyboard_callback(registers_t regs) {
     keyboard_handle();
 
@@ -33,6 +43,14 @@ static void keyboard_handle()
         if(keys_states[CAPS_LOCK])
         {
             capsLock = !capsLock;
+        }
+        if(keys_states[NUM_LOCK])
+        {
+            num_lock = !num_lock;
+        }
+        if(keys_states[SCROLL_LOCK])
+        {
+            scroll_lock = !scroll_lock;
         }
     }
 }
